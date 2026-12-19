@@ -326,26 +326,23 @@ function derived_g2imas!(
             bx[i].r = xrs[i]
             bx[i].z = xzs[i]
         end
-        nprim = sum(xseps .== 1)
-        if nprim > 0
-            bsx = eqt.boundary_separatrix.x_point
-            resize!(bsx, nprim)
-            xrprim = xrs[xseps.==1]
-            xzprim = xzs[xseps.==1]
-            for i ∈ nprim
-                bsx[i].r = xrprim[i]
-                bsx[i].z = xzprim[i]
-            end
-        end
-        nsec = sum(xseps .== 2)
-        if nsec > 0
-            bssx = eqt.boundary_secondary_separatrix.x_point
-            resize!(bssx, nsec)
-            xrsec = xrs[xseps.==2]
-            xzsec = xzs[xseps.==2]
-            for i ∈ nsec
-                bssx[i].r = xrsec[i]
-                bssx[i].z = xzsec[i]
+        # IMAS Data Dictionary 4: critical points of the flux map are nodes of the contour tree,
+        # the magnetic axis first, then the X-points (critical_type = 1)
+        gq = eqt.global_quantities
+        if !ismissing(gq, :psi_magnetic_axis) && !ismissing(gq, :psi_boundary)
+            psi_axis = gq.psi_magnetic_axis
+            psi_boundary = gq.psi_boundary
+            nodes = resize!(eqt.contour_tree.node, 1 + length(xrs))
+            # psi has a minimum on axis in COCOS 17 (the DD4 convention) when -psi_axis < -psi_boundary
+            nodes[1].critical_type = -psi_axis < -psi_boundary ? 0 : 2
+            nodes[1].r = gq.magnetic_axis.r
+            nodes[1].z = gq.magnetic_axis.z
+            nodes[1].psi = psi_axis
+            for i ∈ eachindex(xrs)
+                nodes[1+i].critical_type = 1
+                nodes[1+i].r = xrs[i]
+                nodes[1+i].z = xzs[i]
+                nodes[1+i].psi = psi_axis + xpsins[i] * (psi_boundary - psi_axis)
             end
         end
     end
