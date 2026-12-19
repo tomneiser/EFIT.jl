@@ -26,8 +26,8 @@ function geqdsk2imas!(
     add_derived::Bool=false,
 )
     # Should work if dd is empty
-    if ismissing(dd.dataset_description.data_entry, :pulse)
-        dd.dataset_description.data_entry.pulse = parse(Int, split(split(gs[1].file, ".")[end-1], "g")[2])
+    if ismissing(dd.summary, :pulse)
+        dd.summary.pulse = parse(Int, split(split(gs[1].file, ".")[end-1], "g")[2])
     end
     geqdsk2imas!(
         gs, dd.equilibrium; wall=dd.wall,
@@ -67,8 +67,8 @@ function geqdsk2imas!(
     add_derived::Bool=false,
 )
     dd = IMASdd.top_dd(eq)
-    if ismissing(dd.dataset_description.data_entry, :pulse)
-        dd.dataset_description.data_entry.pulse = parse(Int, split(split(gs[1].file, ".")[end-1], "g")[2])
+    if ismissing(dd.summary, :pulse)
+        dd.summary.pulse = parse(Int, split(split(gs[1].file, ".")[end-1], "g")[2])
     end
     if wall !== nothing
         geqdsk2wall!(gs[1], wall; geqdsk_cocos=geqdsk_cocos, dd_cocos=dd_cocos, cocos_clockwise_phi=cocos_clockwise_phi)
@@ -124,8 +124,8 @@ function geqdsk2imas!(
     cocos_clockwise_phi::Bool=false,
     add_derived::Bool=false,
 )
-    if ismissing(dd.dataset_description.data_entry, :pulse)
-        dd.dataset_description.data_entry.pulse = parse(Int, split(split(g.file, ".")[end-1], "g")[2])
+    if ismissing(dd.summary, :pulse)
+        dd.summary.pulse = parse(Int, split(split(g.file, ".")[end-1], "g")[2])
     end
     geqdsk2imas!(
         g, dd.equilibrium;
@@ -239,7 +239,7 @@ function geqdsk2imas!(
     gq.magnetic_axis.r = g.rmaxis * tc["R"]
     gq.magnetic_axis.z = g.zmaxis * tc["Z"]
     gq.ip = g.current * tc["I"]
-    gq.psi_axis = g.simag * tc["PSI"]
+    gq.psi_magnetic_axis = g.simag * tc["PSI"]
     gq.psi_boundary = g.sibry * tc["PSI"]
 
     eqt.boundary.outline.r = g.rbbbs .* tc["R"]
@@ -437,8 +437,8 @@ function imas2geqdsk(
 )::GEQDSKFile
     tc = CoordinateConventions.transform_cocos(geqdsk_cocos, dd_cocos)
 
-    if !ismissing(dd.dataset_description.data_entry, :pulse)
-        shot = dd.dataset_description.data_entry.pulse
+    if !ismissing(dd.summary, :pulse)
+        shot = dd.summary.pulse
     else
         shot = 0
     end
@@ -457,7 +457,7 @@ function imas2geqdsk(
         rmaxis = gq.magnetic_axis.r / tc["R"]
         zmaxis = gq.magnetic_axis.z / tc["Z"]
         current = gq.ip / tc["I"]
-        simag = gq.psi_axis / tc["PSI"]
+        simag = gq.psi_magnetic_axis / tc["PSI"]
         sibry = gq.psi_boundary / tc["PSI"]
         rbbbs = eqt.boundary.outline.r ./ tc["R"]
         zbbbs = eqt.boundary.outline.z ./ tc["Z"]

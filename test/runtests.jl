@@ -214,12 +214,12 @@ end
     @test length(newdd.equilibrium.time_slice) == length(gs)
     @test length(newdd.equilibrium.time) == length(gs)
     shot = parse(Int, split(split(gs[1].file, "g")[end], ".")[1])
-    @test newdd.dataset_description.data_entry.pulse == shot
-    println("newdd pulse is set to $(newdd.dataset_description.data_entry.pulse)")
+    @test newdd.summary.pulse == shot
+    println("newdd pulse is set to $(newdd.summary.pulse)")
     for slice in 1:length(gs)
         eqt1 = dd.equilibrium.time_slice[1]
         eqt2 = newdd.equilibrium.time_slice[1]
-        for field in [:ip, :psi_axis, :psi_boundary]
+        for field in [:ip, :psi_magnetic_axis, :psi_boundary]
             @test getproperty(eqt1.global_quantities, field) == getproperty(eqt2.global_quantities, field)
         end
         @test newdd.equilibrium.time[slice] == gs[slice].time
@@ -306,7 +306,7 @@ end
 
     @test ori_gq.ip == new_gq.ip
     @test ori_gq.magnetic_axis == new_gq.magnetic_axis
-    @test ori_gq.psi_axis == new_gq.psi_axis
+    @test ori_gq.psi_magnetic_axis == new_gq.psi_magnetic_axis
     @test ori_gq.psi_boundary == new_gq.psi_boundary
 
     # compare profiles_1d
